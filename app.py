@@ -42,48 +42,108 @@ RESULT_NAMES = {"Loyalty": "Will keep buying", "SpendPurchase": "Spend per visit
                 "VisitFrequency": "Visit frequency"}
 HIDDEN = {"never", "Never ", "Never buy", "I dont like coffee"}
 
-st.markdown("""<style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Source+Serif+4:wght@700&display=swap');
-:root {--wine:#6d0a1f; --cream:#fcf1e9; --paper:#fff8f3; --line:#ebd3c2; --ink:#4a1220;}
-.stApp {background:#f6f0ea; color:var(--ink); font-family:'Inter',sans-serif;}
-header[data-testid="stHeader"] {background:transparent;}
-.block-container {max-width:680px; background:var(--cream); padding:3.5rem 1.25rem 2rem;
-  margin-top:1rem; margin-bottom:1rem; border-radius:32px; box-shadow:0 14px 40px #6d0a1f22;}
-.hero {display:flex; align-items:center; gap:8px; padding:22px 18px 38px; border-radius:24px;
-  background:linear-gradient(150deg,#fde8da 45%,#d99a9c);}
-.hero h1 {font-family:'Source Serif 4',serif; color:var(--wine); font-size:2.1rem; line-height:1.1; padding:0; margin:0;}
-.hero p {margin:10px 0 0; font-size:.88rem; color:var(--ink);}
-.hero img {width:38%;}
-[data-testid="stWidgetLabel"] p {color:var(--ink); font-size:.82rem;}
-div[data-baseweb="select"] > div {background:var(--paper); border:1px solid var(--line); border-radius:14px;
-  min-height:48px; color:var(--wine); font-weight:600;}
-div[data-baseweb="select"] svg {fill:#b4562f;}
-div[data-baseweb="popover"] ul {background:var(--paper);}
-div[data-baseweb="popover"] li {color:var(--ink);}
-.stButton button {background:var(--wine); color:#fff; border:0; border-radius:16px; min-height:58px; box-shadow:0 6px 16px #6d0a1f40;}
-.stButton button p {font-size:1.15rem; font-weight:700; color:#fff;}
-.stButton button:hover, .stButton button:focus-visible {background:#8b1530; color:#fff; outline:2px solid #d99a9c;}
-.card {display:flex; gap:14px; align-items:center; background:#f8dfdc; border:1px solid #edc7c2;
-  border-radius:18px; padding:14px 16px; margin-bottom:10px; color:var(--ink);}
-.tick {background:var(--wine); color:#fff; border-radius:50%; min-width:42px; height:42px; display:grid; place-items:center;}
-.body {flex:1;}
-.body b {display:block; color:var(--wine); font-size:1.35rem;}
-.body small {font-size:.8rem;}
-.bar {height:10px; background:#fff8f3; border-radius:9px; overflow:hidden; margin-top:5px;}
-.bar i {display:block; height:100%; background:linear-gradient(90deg,#6d0a1f,#c9606c);}
-div[data-testid="stRadio"] [role="radiogroup"] {display:grid; grid-template-columns:repeat(3,1fr); gap:6px;
-  background:var(--paper); border-radius:18px; padding:8px;}
-div[data-testid="stRadio"] label {justify-content:center; text-align:center; margin:0; padding:12px 4px; border-radius:12px; cursor:pointer;}
-div[data-testid="stRadio"] label > div:first-child {display:none;}
-div[data-testid="stRadio"] label p {color:var(--wine); font-weight:700; font-size:.85rem;}
-div[data-testid="stRadio"] label:has(input:checked) {background:var(--wine);}
-div[data-testid="stRadio"] label:has(input:checked) p {color:#fff;}
-div[data-testid="stRadio"] label:has(input:focus-visible) {outline:2px solid #c9606c;}
-h3 {font-family:'Source Serif 4',serif !important; color:var(--wine) !important; font-size:1.2rem !important;}
-[data-testid="stExpander"] summary p, [data-testid="stCaptionContainer"] p {color:var(--ink);}
-@media (max-width:500px) {.hero img {width:30%;} .hero h1 {font-size:1.6rem;}}
-</style>""", unsafe_allow_html=True)
+def icon(body, color="#6d0a1f"):
+    svg = (f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='{color}' "
+           f"stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'>{body}</svg>")
+    return f'url("data:image/svg+xml,{quote(svg)}")'
 
+
+ICONS = {
+    "user": "<circle cx='12' cy='7' r='4'/><path d='M4 21v-2c0-7 16-7 16 0v2z'/>",
+    "bag": "<path d='M5 8h14l1 13H4zM9 10V6a3 3 0 016 0v4'/>",
+    "calendar": "<path d='M4 6h16v15H4zM4 10h16M8 3v5M16 3v5M8 14h1M12 14h1M16 14h1M8 17h1M12 17h1'/>",
+    "cake": "<path d='M4 21h16v-7H4zM7 14v-4h10v4M4 17q4 3 8 0t8 0'/><circle cx='12' cy='5' r='2'/>",
+    "wallet": "<path d='M3 7h18v13H3zM3 7l13-4v4'/><circle cx='12' cy='14' r='3'/>",
+    "star": "<path d='M12 3l2.8 6 6.2.7-4.6 4.3 1.3 6.3-5.7-3.3-5.7 3.3 1.3-6.3L3 9.7 9.2 9z'/>",
+    "tag": "<path d='M3 12l9-9h9v9l-9 9z'/><circle cx='16.5' cy='7.5' r='1.5'/>",
+    "home": "<path d='M3 11l9-8 9 8M5 10v11h5v-6h4v6h5V10'/>",
+    "clock": "<circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/>",
+    "mark": "<path d='M6 3h12v18l-6-5-6 5z'/>",
+}
+# Fields shown on the main screen: column -> (label, icon)
+MAIN = {"Gender": ("Gender", "user"), "Age": ("Age", "cake"), "Income": ("Income", "wallet"),
+        "QualityRating": ("Quality Rating", "star"), "PriceRating": ("Price Rating", "tag")}
+QUALITY = {1: "1 - Very Poor", 2: "2 - Poor", 3: "3 - Average", 4: "4 - Good", 5: "5 - Excellent"}
+PRICE = {1: "Very Expensive", 2: "Expensive", 3: "Fair", 4: "Affordable", 5: "Very Affordable"}
+TABS = {"Loyalty": ("Loyalty", "user"), "SpendPurchase": ("SpendPurchase", "bag"),
+        "VisitFrequency": ("VisitFrequency", "calendar")}
+PAGES = {"Home": "home", "History": "clock", "Saved": "mark", "Profile": "user"}
+
+css = """
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Source+Serif+4:wght@700&display=swap');
+:root {--wine:#6d0a1f; --paper:#fff8f4; --line:#ecd5c6; --ink:#4a1220;}
+.stApp {background:#f6f1ec; color:var(--ink); font-family:'Inter',sans-serif;}
+header[data-testid="stHeader"], [data-testid="stToolbar"] {display:none;}
+.block-container {max-width:440px; background:#fcf0e8; padding:0 16px 8px; margin:16px auto;
+  border-radius:40px; overflow:hidden; box-shadow:0 0 0 7px #241a19, 0 0 0 10px #cfc6c1, 0 20px 50px #0004;}
+[data-testid="stVerticalBlock"] {gap:.65rem;}
+[data-testid="stElementContainer"]:has(style) {display:none;}
+.hero {margin:0 -16px; padding:22px 20px 44px; position:relative;
+  background:linear-gradient(155deg,#fdebdd 50%,#c9777d);}
+.round {display:inline-block; border:2px solid var(--wine); border-radius:50%; width:48px; height:48px;
+  background:center/58% no-repeat;}
+.edit {position:absolute; right:20px; top:30px; width:30px; height:30px;}
+.hero h1 {font-family:'Source Serif 4',serif; color:var(--wine); font-size:2.35rem; line-height:1.08;
+  padding:0; margin:14px 0 8px; position:relative; z-index:1;}
+h2, [data-testid="stMarkdown"] p {color:var(--wine) !important;}
+.hero p {margin:0; font-size:.95rem;}
+.hero img {position:absolute; right:4px; bottom:50px; width:37%;}
+.st-key-tab {margin:-42px -4px 0; background:var(--paper); border-radius:20px; padding:8px; position:relative; z-index:3;}
+.st-key-tab, .st-key-tab > div, .st-key-tab [data-testid="stRadio"], .st-key-page,
+.st-key-page > div, .st-key-page [data-testid="stRadio"] {width:100% !important;}
+.st-key-page {width:calc(100% + 32px) !important; max-width:none !important;}
+.card {margin-bottom:16px;}
+[role="radiogroup"] {display:flex !important; flex-wrap:nowrap !important; gap:4px !important; width:100%;}
+[role="radiogroup"] > div {flex:1 1 0; min-width:0;}
+label[data-testid="stRadioOption"] {width:100%; margin:0; padding:8px 2px; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; border-radius:12px; cursor:pointer;}
+label[data-testid="stRadioOption"] > div > div:not([data-testid="stMarkdownContainer"]) {display:none;}
+label[data-testid="stRadioOption"] > div {justify-content:center; padding:0; margin:0;}
+label[data-testid="stRadioOption"] p {color:var(--wine); font-weight:600; font-size:.8rem; text-align:center; margin:0;}
+label[data-testid="stRadioOption"]::before {content:""; width:26px; height:26px; margin-bottom:3px;
+  background:center/contain no-repeat;}
+.st-key-tab label:has(input:checked) {background:var(--wine);}
+.st-key-tab label:has(input:checked) p {color:#fff;}
+.st-key-page {margin:8px -16px -8px; background:var(--paper); border-top:1px solid var(--line); padding:4px 12px 12px;}
+.st-key-page label p {color:#8a6a60; font-size:.75rem;}
+.st-key-page label:has(input:checked) p {color:var(--wine);}
+label[data-testid="stRadioOption"]:has(input:focus-visible) {outline:2px solid #c9606c;}
+.react-aria-ComboBox > div {background:var(--paper) !important; border:1px solid var(--line) !important;
+  border-radius:14px !important; min-height:44px;}
+.react-aria-ComboBox input, .react-aria-ComboBox button {color:var(--wine) !important; font-weight:700; background:transparent !important;}
+.react-aria-ComboBox button {color:#b4562f !important;}
+[role="listbox"], [data-testid="stSelectboxVirtualDropdown"] {background:var(--paper) !important;}
+[role="option"] {color:var(--ink) !important;}
+[data-testid="stWidgetLabel"] p, [data-testid="stExpander"] summary p,
+[data-testid="stCaptionContainer"] p {color:var(--ink);}
+[data-testid="stExpander"] details {border-color:var(--line); border-radius:14px; background:var(--paper);}
+.stButton button {background:var(--wine); border:0; border-radius:16px; min-height:54px; box-shadow:0 6px 14px #6d0a1f45;}
+.stButton button p {color:#fff !important; font-size:1.15rem; font-weight:700;}
+.stButton button:hover, .stButton button:focus-visible {background:#8b1530; outline:2px solid #d99a9c;}
+.card {display:flex; gap:16px; align-items:center; background:#f8dedb; border:1px solid #edc7c2;
+  border-radius:16px; padding:14px 16px;}
+.tick {background:var(--wine); color:#fff; border-radius:50%; min-width:48px; height:48px; display:grid;
+  place-items:center; font-size:1.4rem; box-shadow:0 0 0 8px #efc3c2;}
+.card > div:last-child {flex:1; font-size:.85rem; margin-left:4px;}
+.card b {color:var(--wine); font-size:1.3rem; margin-left:8px;}
+.bar {height:12px; background:var(--paper); border-radius:9px; overflow:hidden;}
+.bar i {display:block; height:100%; background:linear-gradient(90deg,#6d0a1f,#c9606c);}
+"""
+for i, (_, name) in enumerate(TABS.values(), 1):
+    css += f'.st-key-tab [role="radiogroup"] > div:nth-child({i}) label::before {{background-image:{icon(ICONS[name])};}}'
+    css += f'.st-key-tab [role="radiogroup"] > div:nth-child({i}) label:has(input:checked)::before {{background-image:{icon(ICONS[name], "#fff")};}}'
+for i, name in enumerate(PAGES.values(), 1):
+    css += f'.st-key-page [role="radiogroup"] > div:nth-child({i}) label::before {{background-image:{icon(ICONS[name], "#8a6a60")};}}'
+    css += f'.st-key-page [role="radiogroup"] > div:nth-child({i}) label:has(input:checked)::before {{background-image:{icon(ICONS[name])};}}'
+for col, (_, name) in MAIN.items():
+    k = f".st-key-{col}"
+    css += f"""{k} {{position:relative;}}
+{k} [data-testid="stWidgetLabel"] {{position:absolute; left:54px; top:7px; z-index:2; pointer-events:none; min-height:0;}}
+{k} [data-testid="stWidgetLabel"] p {{font-size:.75rem; opacity:.8;}}
+{k} .react-aria-ComboBox > div {{height:62px; padding:18px 4px 0 42px;}}
+{k}::after {{content:""; position:absolute; left:16px; top:18px; width:26px; height:26px; pointer-events:none;
+  background:{icon(ICONS[name])} center/contain no-repeat;}}"""
+st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
 
 @st.cache_resource
 def load_and_train():
@@ -106,48 +166,84 @@ def load_and_train():
     return df, models
 
 
-st.markdown(
-    f"""<div class="hero"><div><h1>Cup and Code Predictor</h1><p>Coffee Customer Prediction</p></div>
-<img alt="Coffee cup with cherries and cinnamon" src="data:image/svg+xml,{quote(ART)}"></div>""",
-    unsafe_allow_html=True,
-)
-
 if not DATA_FILE.exists():
     st.error(f"Add {DATA_FILE.name} to the same folder as app.py.")
     st.stop()
 
 df, models = load_and_train()
+state = st.session_state
+state.setdefault("history", [])
+state.setdefault("saved", [])
 
-# Keep answers when switching tabs (a hidden widget would otherwise reset)
-for fields in SECTIONS.values():
-    for col in fields:
-        if col in st.session_state:
-            st.session_state[col] = st.session_state[col]
+# Keep answers when switching tabs or pages
+LABELS = {c: label for fields in SECTIONS.values() for c, label in fields.items()}
+for key in [*LABELS, "tab"]:
+    if key in state:
+        state[key] = state[key]
+start = {"Gender": "Male", "QualityRating": 4, "PriceRating": 4}
+for col in LABELS:
+    state.setdefault(col, start.get(col, df[col].mode()[0]))
 
-tab = st.radio("What to predict", list(TARGETS), horizontal=True, label_visibility="collapsed")
-target = TARGETS[tab]
 
-answers = {}
-for section, fields in SECTIONS.items():
-    st.subheader(section)
-    cells = st.columns(2)
-    visible = [(c, label) for c, label in fields.items() if c != target]
-    for i, (col, label) in enumerate(visible):
-        options = sorted(v for v in df[col].unique() if v not in HIDDEN)
-        if col not in st.session_state:
-            st.session_state[col] = df[col].mode()[0]
-        answers[col] = cells[i % 2].selectbox(label, options, key=col)
+def result_card(r):
+    return (f'<div class="card"><div class="tick">✓</div><div>Prediction: <b>{r["Prediction"]}</b><br>'
+            f'Confidence: <b>{r["Confidence"]}</b><div class="bar"><i style="width:{r["Confidence"]}"></i></div>'
+            f'</div></div>')
 
-if st.button(f"✨ Predict {RESULT_NAMES[target].lower()}", use_container_width=True):
-    model, feature_names, accuracy = models[target]
-    # No drop_first here: with one row it would erase every text answer
-    row = pd.get_dummies(pd.DataFrame([answers])).reindex(columns=feature_names, fill_value=0)
-    proba = model.predict_proba(row)[0]
-    label, confidence = model.classes_[proba.argmax()], proba.max()
+
+def field(col):
+    label = MAIN[col][0] if col in MAIN else LABELS[col]
+    options = sorted(v for v in df[col].unique() if v not in HIDDEN)
+    names = {"QualityRating": QUALITY, "PriceRating": PRICE}.get(col, {})
+    st.selectbox(label, options, key=col, format_func=lambda v: names.get(v, str(v)))
+
+
+page = state.get("page", "Home")
+if page == "Home":
     st.markdown(
-        f'<div class="card"><div class="tick">✓</div><div class="body">{RESULT_NAMES[target]}<b>{label}</b>'
-        f'<small>Confidence: {confidence:.0%}</small>'
-        f'<div class="bar"><i style="width:{confidence:.0%}"></i></div></div></div>',
+        f"""<div class="hero"><span class="round" style='background-image:{icon(ICONS["user"])}'></span>
+<span class="round edit" style='background-image:{icon("<path d='M5 19l1-5L16 4l4 4-10 10z'/>")}'></span>
+<h1>Cup and Code<br>Predictor</h1><p>Coffee Customer Prediction</p>
+<img alt="" src="data:image/svg+xml,{quote(ART)}"></div>""",
         unsafe_allow_html=True,
     )
-    st.caption(f"Model accuracy on test data: {accuracy:.0%}")
+    target = st.radio("What to predict", list(TABS), format_func=lambda t: TABS[t][0],
+                      horizontal=True, label_visibility="collapsed", key="tab")
+    for col in MAIN:
+        field(col)
+    with st.expander("More details"):
+        for col in LABELS:
+            if col not in MAIN and col != target:
+                field(col)
+
+    if st.button("✨ Predict", width="stretch"):
+        model, feature_names, _ = models[target]
+        answers = {c: state[c] for c in LABELS if c != target}
+        # No drop_first here: with one row it would erase every text answer
+        row = pd.get_dummies(pd.DataFrame([answers])).reindex(columns=feature_names, fill_value=0)
+        proba = model.predict_proba(row)[0]
+        state.result = {"Model": target, "Prediction": str(model.classes_[proba.argmax()]),
+                        "Confidence": f"{proba.max():.0%}", "Inputs": answers}
+        state.history.insert(0, {k: v for k, v in state.result.items() if k != "Inputs"})
+
+    result = state.get("result")
+    # Show the result only while it matches what is on screen
+    if result and result["Model"] == target and all(state[c] == v for c, v in result["Inputs"].items()):
+        st.markdown(result_card(result), unsafe_allow_html=True)
+        if st.button("Save result", width="stretch"):
+            state.saved.insert(0, {k: v for k, v in result.items() if k != "Inputs"})
+            st.toast("Result saved")
+elif page in ("History", "Saved"):
+    st.header(page)
+    rows = state[page.lower()]
+    if rows:
+        st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
+    else:
+        st.write("Nothing here yet. Make a prediction on Home.")
+else:
+    st.header("Profile")
+    st.write("Cup and Code Predictor uses 3 Decision Tree models. Accuracy on test data:")
+    for name, (_, _, accuracy) in models.items():
+        st.write(f"**{name}:** {accuracy:.0%}")
+
+st.radio("Navigation", list(PAGES), horizontal=True, label_visibility="collapsed", key="page")
