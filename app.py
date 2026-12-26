@@ -75,7 +75,7 @@ css = """
 .stApp {background:#f6f1ec; color:var(--ink); font-family:'Inter',sans-serif;}
 header[data-testid="stHeader"], [data-testid="stToolbar"] {display:none;}
 .block-container {max-width:440px; background:#fcf0e8; padding:0 16px 8px; margin:16px auto;
-  border-radius:40px; overflow:hidden; box-shadow:0 0 0 7px #241a19, 0 0 0 10px #cfc6c1, 0 20px 50px #0004;}
+  border-radius:40px; overflow:clip; flex:0 0 auto !important; height:auto !important; box-shadow:0 0 0 7px #241a19, 0 0 0 10px #cfc6c1, 0 20px 50px #0004;}
 [data-testid="stVerticalBlock"] {gap:.65rem;}
 [data-testid="stElementContainer"]:has(style) {display:none;}
 .hero {margin:0 -16px; padding:22px 20px 44px; position:relative;
