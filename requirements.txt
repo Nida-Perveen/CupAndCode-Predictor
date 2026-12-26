@@ -1,4 +1,5 @@
-tensorflow
-gradio
+streamlit
+pandas
 numpy
-pillow
+scikit-learn
+plotly
