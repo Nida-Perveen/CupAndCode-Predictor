@@ -10,17 +10,7 @@ st.set_page_config(page_title="Cup and Code Predictor", page_icon="☕", layout=
 
 DATA_FILE = Path(__file__).parent / "starbucks_satisfactory_survey.csv"
 
-ART = """<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 190'>
-<path d='M165 100C150 60 170 25 205 10C215 45 200 80 165 100Z' fill='#9b2c3f'/>
-<path d='M110 15q-15 18 0 35M135 8q-15 22 0 45' stroke='#d9a58f' stroke-width='5' fill='none' stroke-linecap='round'/>
-<ellipse cx='120' cy='158' rx='90' ry='17' fill='#f3ddc9'/>
-<path d='M165 85c45-8 45 50-8 48' stroke='#f7e6d5' stroke-width='13' fill='none'/>
-<path d='M55 75h130c-2 55-30 82-65 82S57 130 55 75Z' fill='#fbefe0'/>
-<ellipse cx='120' cy='75' rx='65' ry='19' fill='#b96a2c'/>
-<path d='M95 75q25-18 50 0q-25 18-50 0' stroke='#f6dcb4' stroke-width='4' fill='none'/>
-<path d='M28 140Q35 100 65 90M58 145Q55 110 65 90' stroke='#6b3b24' stroke-width='3' fill='none'/>
-<circle cx='28' cy='155' r='18' fill='#8c1029'/><circle cx='60' cy='162' r='18' fill='#a3162f'/>
-<path d='M135 180l75-32' stroke='#8a4a26' stroke-width='11' stroke-linecap='round'/></svg>"""
+ART = """<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 230 200'><defs><radialGradient id='c' cx='.35' cy='.35'><stop stop-color='#c92a45'/><stop offset='1' stop-color='#6d0a1f'/></radialGradient><linearGradient id='m' x1='0' x2='1'><stop stop-color='#fffaf2'/><stop offset='1' stop-color='#e8c9ad'/></linearGradient></defs><path transform='translate(178 100) rotate(5)' d='M0 0C-20-15-18-45 0-62C18-45 20-15 0 0Z' fill='#8c2335'/><path transform='translate(178 100) rotate(5)' d='M0 0V-50' stroke='#e7b0a8' stroke-width='1.5'/><path transform='translate(182 104) rotate(48)' d='M0 0C-20-15-18-45 0-62C18-45 20-15 0 0Z' fill='#a8404c'/><path transform='translate(182 104) rotate(48)' d='M0 0V-50' stroke='#e7b0a8' stroke-width='1.5'/><path transform='translate(170 98) rotate(-32)' d='M0 0C-20-15-18-45 0-62C18-45 20-15 0 0Z' fill='#b4565c'/><path transform='translate(170 98) rotate(-32)' d='M0 0V-50' stroke='#e7b0a8' stroke-width='1.5'/><path d='M105 12c-16 17 14 24 0 43M130 4c-18 22 16 30 0 52' stroke='#d8a18b' stroke-width='4' fill='none' stroke-linecap='round'/><ellipse cx='118' cy='168' rx='90' ry='17' fill='#f6e3d0'/><ellipse cx='118' cy='164' rx='62' ry='9' fill='#e3c3a8'/><path d='M172 92c46-12 46 48-14 52' stroke='url(#m)' stroke-width='12' fill='none'/><path d='M50 80h136c-1 56-30 84-68 84S51 136 50 80Z' fill='url(#m)'/><ellipse cx='118' cy='80' rx='68' ry='21' fill='#fff7ec'/><ellipse cx='118' cy='81' rx='60' ry='16' fill='#b5672a'/><path d='M118 93c-44-10-30-30-6-20q6 3 6 7q0-4 6-7c24-10 38 10-6 20Z' fill='#f8e3bd'/><path d='M118 87c-20-6-14-13 0-6c14-7 20 0 0 6Z' fill='#c98a4b'/><path d='M24 150Q30 108 58 92M50 148Q45 112 58 92M68 165Q72 122 58 92' stroke='#5d3a22' stroke-width='2' fill='none'/><circle cx='24' cy='160' r='17' fill='url(#c)'/><ellipse cx='18' cy='154' rx='4' ry='3' fill='#fff' opacity='.55'/><circle cx='52' cy='156' r='17' fill='url(#c)'/><ellipse cx='46' cy='150' rx='4' ry='3' fill='#fff' opacity='.55'/><circle cx='68' cy='178' r='17' fill='url(#c)'/><ellipse cx='62' cy='172' rx='4' ry='3' fill='#fff' opacity='.55'/><g stroke-linecap='round' fill='none'><path d='M128 188L214 148M138 197L220 170' stroke='#8a4522' stroke-width='11'/><path d='M130 185L212 147M140 194L218 168' stroke='#c57a45' stroke-width='3'/></g></svg>"""
 
 COLUMNS = ["Timestamp", "Gender", "Age", "Status", "Income", "VisitFrequency", "Method", "TimeSpend",
            "Location", "MembershipCard", "ItemPurchase", "SpendPurchase", "QualityRating", "PriceRating",
@@ -76,18 +66,18 @@ css = """
 header[data-testid="stHeader"], [data-testid="stToolbar"] {display:none;}
 .block-container {max-width:440px; background:#fcf0e8; padding:0 16px 8px; margin:16px auto;
   border-radius:40px; overflow:clip; flex:0 0 auto !important; height:auto !important; box-shadow:0 0 0 7px #241a19, 0 0 0 10px #cfc6c1, 0 20px 50px #0004;}
-[data-testid="stVerticalBlock"] {gap:.65rem;}
+[data-testid="stVerticalBlock"] {gap:.5rem;}
 [data-testid="stElementContainer"]:has(style) {display:none;}
-.hero {margin:0 -16px; padding:22px 20px 44px; position:relative;
+.hero {margin:0 -16px; padding:14px 20px 52px; position:relative;
   background:linear-gradient(155deg,#fdebdd 50%,#c9777d);}
 .round {display:inline-block; border:2px solid var(--wine); border-radius:50%; width:48px; height:48px;
   background:center/58% no-repeat;}
 .edit {position:absolute; right:20px; top:30px; width:30px; height:30px;}
-.hero h1 {font-family:'Source Serif 4',serif; color:var(--wine); font-size:2.35rem; line-height:1.08;
-  padding:0; margin:14px 0 8px; position:relative; z-index:1;}
+.hero h1 {font-family:'Source Serif 4',serif; color:var(--wine); font-size:2.15rem; line-height:1.08;
+  padding:0; margin:8px 0 6px; position:relative; z-index:1;}
 h2, [data-testid="stMarkdown"] p {color:var(--wine) !important;}
 .hero p {margin:0; font-size:.95rem;}
-.hero img {position:absolute; right:4px; bottom:50px; width:37%;}
+.hero img {position:absolute; right:4px; bottom:46px; width:39%;}
 .st-key-tab {margin:-42px -4px 0; background:var(--paper); border-radius:20px; padding:8px; position:relative; z-index:3;}
 .st-key-tab, .st-key-tab > div, .st-key-tab [data-testid="stRadio"], .st-key-page,
 .st-key-page > div, .st-key-page [data-testid="stRadio"] {width:100% !important;}
@@ -117,9 +107,16 @@ label[data-testid="stRadioOption"]:has(input:focus-visible) {outline:2px solid #
 [data-testid="stWidgetLabel"] p, [data-testid="stExpander"] summary p,
 [data-testid="stCaptionContainer"] p {color:var(--ink);}
 [data-testid="stExpander"] details {border-color:var(--line); border-radius:14px; background:var(--paper);}
+.card {animation:rise .35s ease-out;}
+@keyframes rise {from {opacity:0; transform:translateY(8px);}}
+@media (prefers-reduced-motion:reduce) {.card {animation:none;}}
+@media (max-width:500px) {.block-container {max-width:100%; margin:0 auto; border-radius:0; box-shadow:none;}
+  .hero h1 {font-size:1.75rem;} .hero img {width:36%;}}
 .stButton button {background:var(--wine); border:0; border-radius:16px; min-height:54px; box-shadow:0 6px 14px #6d0a1f45;}
 .stButton button p {color:#fff !important; font-size:1.15rem; font-weight:700;}
 .stButton button:hover, .stButton button:focus-visible {background:#8b1530; outline:2px solid #d99a9c;}
+.stButton button[data-testid="stBaseButton-tertiary"] {background:transparent; box-shadow:none; border:1.5px solid var(--wine); min-height:44px;}
+.stButton button[data-testid="stBaseButton-tertiary"] p {color:var(--wine) !important; font-size:1rem;}
 .card {display:flex; gap:16px; align-items:center; background:#f8dedb; border:1px solid #edc7c2;
   border-radius:16px; padding:14px 16px;}
 .tick {background:var(--wine); color:#fff; border-radius:50%; min-width:48px; height:48px; display:grid;
@@ -138,10 +135,10 @@ for i, name in enumerate(PAGES.values(), 1):
 for col, (_, name) in MAIN.items():
     k = f".st-key-{col}"
     css += f"""{k} {{position:relative;}}
-{k} [data-testid="stWidgetLabel"] {{position:absolute; left:54px; top:7px; z-index:2; pointer-events:none; min-height:0;}}
+{k} [data-testid="stWidgetLabel"] {{position:absolute; left:54px; top:5px; z-index:2; pointer-events:none; min-height:0;}}
 {k} [data-testid="stWidgetLabel"] p {{font-size:.75rem; opacity:.8;}}
-{k} .react-aria-ComboBox > div {{height:62px; padding:18px 4px 0 42px;}}
-{k}::after {{content:""; position:absolute; left:16px; top:18px; width:26px; height:26px; pointer-events:none;
+{k} .react-aria-ComboBox > div {{height:54px; padding:16px 4px 0 42px;}}
+{k}::after {{content:""; position:absolute; left:16px; top:14px; width:26px; height:26px; pointer-events:none;
   background:{icon(ICONS[name])} center/contain no-repeat;}}"""
 st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
 
@@ -230,7 +227,7 @@ if page == "Home":
     # Show the result only while it matches what is on screen
     if result and result["Model"] == target and all(state[c] == v for c, v in result["Inputs"].items()):
         st.markdown(result_card(result), unsafe_allow_html=True)
-        if st.button("Save result", width="stretch"):
+        if st.button("Save result", width="stretch", type="tertiary"):
             state.saved.insert(0, {k: v for k, v in result.items() if k != "Inputs"})
             st.toast("Result saved")
 elif page in ("History", "Saved"):
