@@ -1,3 +1,5 @@
+import os
+os.chdir(os.path.dirname(os.path.abspath(__file__)))  # find files even if the app is in a subfolder
 import base64
 from datetime import datetime, timedelta, timezone
 import pandas as pd, streamlit as st
@@ -26,7 +28,9 @@ st.markdown("""<style>
 </style>""", unsafe_allow_html=True)
 
 def html(x): st.markdown(x, unsafe_allow_html=True)
-def b64(f): return "data:image/jpeg;base64," + base64.b64encode(open(f,"rb").read()).decode()
+def b64(f):
+    if not os.path.exists(f): return "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"  # a missing picture must not stop the app
+    return "data:image/jpeg;base64," + base64.b64encode(open(f,"rb").read()).decode()
 
 html(f"""<style>
 .st-key-nav [role=radiogroup]>:nth-child(3){{background:url({b64("cup.jpg")}) center/cover}}
@@ -62,7 +66,7 @@ df, models = load(), train()
 S = st.session_state
 for k, v in dict(cups=128, last=108, beans=3.0, milk=20.0, waste=12).items():
     S[k] = S.get(k, v)
-logo = base64.b64encode(open("logo.png","rb").read()).decode()
+logo = b64("logo.png").split(",")[1]
 def go(p): S.page = p
 
 with st.container(key="nav"):
