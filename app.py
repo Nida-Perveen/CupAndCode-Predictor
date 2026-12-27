@@ -16,20 +16,22 @@ st.markdown("""<style>
 .bars{display:flex;gap:14px;align-items:flex-end}.bars div{flex:1;text-align:center;font-size:12px}.bars i{display:block;border-radius:4px 4px 0 0}
 .st-key-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%!important;max-width:430px;background:#fdf7ef;border-top:1px solid #efe0cd;padding:6px;z-index:99}
 .st-key-nav [role=radiogroup]{display:flex;flex-wrap:nowrap;width:100%;align-items:center}
-.st-key-nav label{flex:1;justify-content:center;margin:0}.st-key-nav label>div:first-child{display:none}
+.st-key-nav label{flex:1;justify-content:center;margin:0}.st-key-nav label>div>div:first-child{display:none}.st-key-nav label>div{justify-content:center;margin:0;padding:0}
+.st-key-nav [role=radiogroup]>*{flex:1;justify-content:center;margin:0;min-width:0}.st-key-nav [data-testid=stElementContainer],.st-key-nav [data-testid=stRadio],.st-key-nav [role=radiogroup]{width:100%!important}.st-key-nav p{white-space:nowrap}
+[data-testid=stMarkdownContainer]{margin-bottom:0}
 .st-key-nav p{display:flex;flex-direction:column;align-items:center;font-size:12px;color:#8a6f60}.st-key-nav p span{font-size:25px}
 .st-key-nav label:has(input:checked) *{color:#a4511d!important}
-.st-key-nav label:nth-of-type(3){flex:0 0 60px;height:60px;border-radius:50%;background:#8a4a1f;margin-top:-22px}
-.st-key-nav label:nth-of-type(3) *{color:#fff!important}
+.st-key-nav [role=radiogroup]>:nth-child(3){flex:0 0 60px;height:60px;border-radius:50%;background:#8a4a1f;margin-top:-22px}
+.st-key-nav [role=radiogroup]>:nth-child(3) *{color:#fff!important}
 </style>""", unsafe_allow_html=True)
 
 def html(x): st.markdown(x, unsafe_allow_html=True)
 def b64(f): return "data:image/jpeg;base64," + base64.b64encode(open(f,"rb").read()).decode()
 
 html(f"""<style>
-.st-key-nav label:nth-of-type(3){{background:url({b64("cup.jpg")}) center/cover}}
-.st-key-nav label:nth-of-type(3) *{{opacity:0}}
-.st-key-bell{{position:absolute;right:14px;top:14px;width:auto!important;z-index:5}}
+.st-key-nav [role=radiogroup]>:nth-child(3){{background:url({b64("cup.jpg")}) center/cover}}
+.st-key-nav [role=radiogroup]>:nth-child(3) *{{opacity:0}}
+.st-key-bell{{position:absolute;right:14px;top:50px;width:auto!important;z-index:5}}
 .st-key-bell button{{border:0;background:transparent}}.st-key-bell button::after{{content:"";position:absolute;top:6px;right:22px;width:9px;height:9px;border-radius:50%;background:#e8862e}}
 .st-key-rows button{{justify-content:flex-start;text-align:left;background:#fdf7ef;border:1px solid #efe0cd;min-height:58px}}
 .st-key-rows button>div{{justify-content:flex-start}}
@@ -60,7 +62,7 @@ df, models = load(), train()
 S = st.session_state
 for k, v in dict(cups=128, last=108, beans=3.0, milk=20.0, waste=12).items():
     S[k] = S.get(k, v)
-logo = base64.b64encode(open("logo.jpg","rb").read()).decode()
+logo = base64.b64encode(open("logo.png","rb").read()).decode()
 def go(p): S.page = p
 
 with st.container(key="nav"):
@@ -92,7 +94,7 @@ with st.container(key="bell"):
         st.write(f"Peak expected at {hours[peak]}: {hourly[peak]} cups")
         st.write("Coffee beans: " + ("enough for today" if S.beans >= beans else f"order {beans-S.beans:.1f} kg"))
         st.write("Milk: " + ("enough for today" if S.milk >= milk else f"order {milk-S.milk:.1f} L"))
-html(f'<div class="row"><img src="data:image/jpeg;base64,{logo}"><b>CupAndCode Predictor</b></div>')
+html(f'<div class="row"><img src="data:image/png;base64,{logo}"><b>CupAndCode Predictor</b></div>')
 
 if page == "Home":
     top = max(max(hourly),1)
