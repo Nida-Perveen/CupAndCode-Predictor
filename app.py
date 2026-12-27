@@ -1,28 +1,39 @@
-import base64, datetime as dt
+import base64
+from datetime import datetime, timedelta, timezone
 import pandas as pd, streamlit as st
 from sklearn.model_selection import train_test_split
 from sklearn.tree import DecisionTreeClassifier
 
 st.set_page_config(page_title="CupAndCode Predictor", page_icon="☕")
 st.markdown("""<style>
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,700&family=Inter:wght@400;600&display=swap');
-.stApp{background:#f8eee1;font-family:Inter,sans-serif}header[data-testid=stHeader]{display:none}
-.block-container{max-width:460px;padding:1rem 1rem 7rem}
-.logo{display:flex;gap:10px;align-items:center}.logo b{font:italic 700 28px 'Playfair Display',serif;color:#3d1c10}
-.logo small{display:block;letter-spacing:7px;color:#a8632a}
-.card{background:#fffaf3;border:1px solid #ecdcc8;border-radius:14px;padding:12px;margin:8px 0;color:#3d1c10}
-.hero{background:#4a2112;color:#fbeee0}.hero h1{color:#fff;margin:0;padding:0}
-.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.three .card b{display:block;font-size:22px}.card small{opacity:.75}
-.bars{display:flex;gap:10px;align-items:flex-end;height:150px}.bars div{flex:1;text-align:center;font-size:12px}
-.bars i{display:block;border-radius:5px 5px 0 0;background:#a8632a;margin:0 3px}
-.st-key-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%!important;max-width:460px;background:#fffaf3;border-top:1px solid #ecdcc8;padding:10px;z-index:99}
-.st-key-nav [role=radiogroup]{justify-content:space-between;flex-wrap:nowrap}
-.st-key-nav label>div:first-child{display:none}.st-key-nav label{margin:0;padding:4px 7px;border-radius:20px}
-.st-key-nav label:has(input:checked){background:#8a4b1f}.st-key-nav label:has(input:checked) p{color:#fff}
-.st-key-nav p{font-size:12px}
+.stApp{background:#f8eee2;color:#3d1c10}header[data-testid=stHeader]{display:none}
+.block-container{max-width:430px;padding:1rem .9rem 7rem}[data-testid=stVerticalBlock]{gap:.6rem}
+.row{display:flex;align-items:center;gap:10px}.row img{width:40px;mix-blend-mode:multiply}.row b{font-size:21px}
+.card{background:#fdf7ef;border:1px solid #efe0cd;border-radius:14px;padding:12px}
+.hero{background:linear-gradient(#4a2010,#5c2a13);color:#fbeee0;border-radius:16px;padding:14px}
+.big{font-size:38px;font-weight:700}.peak{float:right;background:#8a4a24;border-radius:8px;padding:6px 10px;font-size:13px;margin-top:14px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.three b{display:block;font-size:22px}.three small{display:block;font-size:12px}
+.bars{display:flex;gap:14px;align-items:flex-end}.bars div{flex:1;text-align:center;font-size:12px}.bars i{display:block;border-radius:4px 4px 0 0}
+.st-key-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%!important;max-width:430px;background:#fdf7ef;border-top:1px solid #efe0cd;padding:6px;z-index:99}
+.st-key-nav [role=radiogroup]{display:flex;flex-wrap:nowrap;width:100%;align-items:center}
+.st-key-nav label{flex:1;justify-content:center;margin:0}.st-key-nav label>div:first-child{display:none}
+.st-key-nav p{display:flex;flex-direction:column;align-items:center;font-size:12px;color:#8a6f60}.st-key-nav p span{font-size:25px}
+.st-key-nav label:has(input:checked) *{color:#a4511d!important}
+.st-key-nav label:nth-of-type(3){flex:0 0 60px;height:60px;border-radius:50%;background:#8a4a1f;margin-top:-22px}
+.st-key-nav label:nth-of-type(3) *{color:#fff!important}
 </style>""", unsafe_allow_html=True)
 
-def html(s): st.markdown(s, unsafe_allow_html=True)
+def html(x): st.markdown(x, unsafe_allow_html=True)
+def b64(f): return "data:image/jpeg;base64," + base64.b64encode(open(f,"rb").read()).decode()
+
+html(f"""<style>
+.st-key-nav label:nth-of-type(3){{background:url({b64("cup.jpg")}) center/cover}}
+.st-key-nav label:nth-of-type(3) *{{opacity:0}}
+.st-key-bell{{position:absolute;right:14px;top:14px;width:auto!important;z-index:5}}
+.st-key-bell button{{border:0;background:transparent}}.st-key-bell button::after{{content:"";position:absolute;top:6px;right:22px;width:9px;height:9px;border-radius:50%;background:#e8862e}}
+.st-key-rows button{{justify-content:flex-start;text-align:left;background:#fdf7ef;border:1px solid #efe0cd;min-height:58px}}
+.st-key-rows button>div{{justify-content:flex-start}}
+</style>""")
 
 RATINGS = ["QualityRating","PriceRating","PromotionRating","AmbienceRating","WifiRating","ServiceRating","MeetExpectations"]
 
@@ -46,94 +57,86 @@ def train():
     return out
 
 df, models = load(), train()
-for k, v in dict(cups=128, last=108, grams=18.75, milk=180, beans=3.0, milk_stock=20.0, waste=12).items():
-    st.session_state.setdefault(k, v)
-    st.session_state[k] = st.session_state[k]   # keep values across tabs
 S = st.session_state
-
-logo = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="#4a2112" stroke-width="4"><path d="M8 24h40c0 40-40 40-40 0zM48 28c14-2 12 18-4 16M10 60h36"/><path stroke="#a8632a" d="M28 18c-8-7 7-9 0-16M22 31l-6 6 6 6M34 31l6 6-6 6M31 29l-6 16"/></svg>'
-src = base64.b64encode(logo.encode()).decode()
-html(f'<div class="logo"><img width="56" src="data:image/svg+xml;base64,{src}"><div><b>CupAndCode</b><small>PREDICTOR</small></div></div>')
-
-today = dt.date.today()
-days = [today + dt.timedelta(i) for i in range(1, 8)]
-factor = [1.0, 1.0, .95, 1.05, 1.35, .9, 1.15]  # Mon..Sun
-week = [round(S.cups * factor[d.weekday()] / factor[today.weekday()]) for d in days]
-hours = ["8a","10a","12p","2p","4p","6p"]
-share = [12,18,38,22,24,14]
-hourly = [round(S.cups * s / 128) for s in share]
-beans = S.cups * S.grams / 1000
-milk = S.cups * S.milk / 1000
-items = df.ItemPurchase.str.split(";").explode().str.strip()
-items = items[~items.str.lower().str.contains("never|nothing|none|n/a")].value_counts()
+for k, v in dict(cups=128, last=108, beans=3.0, milk=20.0, waste=12).items():
+    S[k] = S.get(k, v)
+logo = base64.b64encode(open("logo.jpg","rb").read()).decode()
+def go(p): S.page = p
 
 with st.container(key="nav"):
-    page = st.radio("Menu", ["🏠 Home","📈 Forecast","☕ Predict","📦 Stock","👥 Insights"], horizontal=True, label_visibility="collapsed")
+    icons = {"Home":":material/home: Home","Forecast":":material/workspaces: Forecast","Predict":":material/local_cafe:",
+             "Inventory":":material/corporate_fare: Inventory","Insights":":material/group: Insights"}
+    page = st.radio("Menu", list(icons), format_func=icons.get, horizontal=True, label_visibility="collapsed", key="page")
 
-def bars(labels, vals):
-    top = max(max(vals), 1)
-    html('<div class="card bars">' + "".join(f'<div>{v}<i style="height:{v/top*100:.0f}px"></i>{l}</div>' for l, v in zip(labels, vals)) + '</div>')
+now = datetime.now(timezone(timedelta(hours=5)))
+hours = ["8a","10a","12p","2p","4p","6p"]
+hourly = [round(S.cups*s/128) for s in [12,18,38,22,24,14]]
+peak = hourly.index(max(hourly))
+factor = [1,1,.95,1.05,1.35,.9,1.15]
+days = [now + timedelta(i) for i in range(1,8)]
+week = [round(S.cups*factor[d.weekday()]/factor[now.weekday()]) for d in days]
+beans, milk = S.cups*.01875, S.cups*.18
+items = df.ItemPurchase.str.split(";").explode().str.strip()
+items = items[~items.str.lower().str.contains("never|nothing|none")].value_counts()
 
-def chart():
-    top = max(max(hourly), 1)
-    pts = " ".join(f"{i*60+10},{90-v/top*75:.0f}" for i, v in enumerate(hourly))
-    s = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 110"><polyline points="{pts}" fill="none" stroke="#e3a15c" stroke-width="3"/>' + "".join(f'<text x="{i*60+4}" y="106" font-size="11" fill="#fbeee0">{h}</text>' for i, h in enumerate(hours)) + '</svg>'
-    return f'<img width="100%" src="data:image/svg+xml;base64,{base64.b64encode(s.encode()).decode()}">'
+def weekbars():
+    top = max(max(week),1)
+    html('<div class="card"><b>Forecast</b> Next 7 days<div class="bars">' + "".join(
+        f'<div><i style="height:{v/top*110:.0f}px;background:{["#5c2a13","#8a4a24","#b06c34"][i%3]}"></i>{d:%a}</div>'
+        for i,(d,v) in enumerate(zip(days,week))) + '</div></div>')
 
-if "Home" in page:
-    st.caption(f"Good day, Brew Bar · {today:%A, %B %d}")
-    peak = hourly.index(max(hourly))
-    change = (S.cups / S.last - 1) * 100
-    html(f'<div class="card hero">Expected sales today<h1>{S.cups} cups</h1>{change:+.0f}% vs same day last week · Peak {hours[peak]}: {hourly[peak]} cups{chart()}</div>')
-    html(f'<div class="three"><div class="card">☕<small> Busiest</small><b>{hours[peak]}</b></div><div class="card">🫘<small> Beans</small><b>{beans:.1f} kg</b></div><div class="card">🍃<small> Waste saved</small><b>{S.waste}%</b></div></div>')
-    st.write("**Forecast, next 7 days**")
-    bars([f"{d:%a}" for d in days], week)
-    html(f'<div class="card">☕ <b>Top seller in survey</b><br>{items.index[0]} ({items.iloc[0]} of {len(df)} people)</div>')
-    html(f'<div class="card">🕛 <b>Staff schedule</b><br>Add 1 barista around {hours[peak]}</div>')
-elif "Forecast" in page:
-    st.subheader("Demand forecast")
-    st.number_input("Cups you expect today", 0, 5000, key="cups")
-    st.number_input("Cups on the same day last week", 1, 5000, key="last")
-    st.write("**By time of day** (2-hour slots)")
-    bars(hours, hourly)
-    st.write("**Next 7 days**")
-    bars([f"{d:%a}" for d in days], week)
-    st.caption("Planning estimate from your cup count and a fixed daily pattern. The survey has no sales history, so this is not a machine learning forecast.")
-elif "Predict" in page:
-    st.subheader("Predict a customer")
-    targets = [("Loyalty","Will keep buying"),("SpendPurchase","Spend per visit"),("VisitFrequency","Visit frequency")]
-    for tab, (t, title) in zip(st.tabs(["💛 Loyalty","💰 Spend","🗓️ Visits"]), targets):
+greet = "Good morning" if now.hour < 12 else "Good afternoon" if now.hour < 17 else "Good evening"
+html(f'<div class="row"><img src="{b64("avatar.jpg")}" style="width:48px;height:48px;border-radius:50%;mix-blend-mode:normal"><div><b style="font-size:16px">{greet}, Brew Bar ☕</b><br><small>{now:%A, %B} {now.day}</small></div></div>')
+with st.container(key="bell"):
+    with st.popover(":material/notifications:"):
+        st.write(f"Peak expected at {hours[peak]}: {hourly[peak]} cups")
+        st.write("Coffee beans: " + ("enough for today" if S.beans >= beans else f"order {beans-S.beans:.1f} kg"))
+        st.write("Milk: " + ("enough for today" if S.milk >= milk else f"order {milk-S.milk:.1f} L"))
+html(f'<div class="row"><img src="data:image/jpeg;base64,{logo}"><b>CupAndCode Predictor</b></div>')
+
+if page == "Home":
+    top = max(max(hourly),1)
+    line = lambda lift: " ".join(f"{i*62+5},{100-v/top*65-lift:.0f}" for i,v in enumerate(hourly))
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 125"><polygon points="5,108 {line(0)} 315,108" fill="#c8813f" opacity=".3"/>'
+           f'<polyline points="{line(0)}" fill="none" stroke="#e3a15c" stroke-width="2.5"/>'
+           f'<polyline points="{line(18)}" fill="none" stroke="#fbeee0" stroke-width="2" stroke-dasharray="6 5"/>'
+           + "".join(f'<text x="{i*60+4}" y="122" font-size="10" fill="#e8d5c4">{h}</text>' for i,h in enumerate(hours)) + '</svg>')
+    chg = (S.cups/S.last-1)*100
+    html(f'<div class="hero"><span class="peak">Peak: {hours[peak]} – {hourly[peak]} cups</span><span style="color:#e3a15c">Expected sales today</span><br>'
+         f'<span class="big">{S.cups}</span> cups<br><span style="color:#8fd27f">{chg:+.0f}%</span> vs last {now:%a}'
+         f'<img width="100%" src="data:image/svg+xml;base64,{base64.b64encode(svg.encode()).decode()}"></div>')
+    html(f'<div class="three"><div class="card">☕<small>Busiest hour</small><b>{hours[peak]}</b></div>'
+         f'<div class="card">🫘<small>Beans needed</small><b>{beans:.1f} kg</b><small>{"Enough for today" if S.beans>=beans else "Order more"}</small></div>'
+         f'<div class="card">🍃<small>Waste saved</small><b>{S.waste}%</b><small>This week</small></div></div>')
+    weekbars()
+    st.button("View all forecast ›", on_click=go, args=("Forecast",), use_container_width=True)
+    with st.container(key="rows"):
+        st.button(f"☕  **Top seller**  \n{items.index[0]}, {items.iloc[0]} survey buyers  ›", on_click=go, args=("Insights",), use_container_width=True)
+        st.button(f"🕛  **Best staff schedule**  \nAdd 1 barista around {hours[peak]}  ›", on_click=go, args=("Forecast",), use_container_width=True)
+elif page == "Forecast":
+    st.number_input("Cups you expect today",0,5000,key="cups")
+    st.number_input(f"Cups last {now:%A}",1,5000,key="last")
+    st.bar_chart(pd.DataFrame({"Cups":hourly}, index=pd.CategoricalIndex(hours,hours,ordered=True)), color="#8a4a1f")
+    weekbars()
+    st.caption("Estimates from your cup count and a fixed pattern, not a machine learning forecast.")
+elif page == "Predict":
+    for tab,t in zip(st.tabs(["Loyalty","SpendPurchase","VisitFrequency"]), models):
         with tab, st.form(t):
             vals = {}
             for c in df.columns.drop(t):
-                label = "".join(" " + x if x.isupper() else x for x in c).strip()
-                if c in RATINGS:
-                    vals[c] = st.slider(label, 1, 5, 3, key=f"{t}_{c}")
-                else:
-                    vals[c] = st.selectbox(label, sorted(df[c].astype(str).unique()), key=f"{t}_{c}")
-            if st.form_submit_button(f"Predict {title.lower()}", type="primary", use_container_width=True):
-                m, cols, acc = models[t]
+                label = "".join(" "+x if x.isupper() else x for x in c).strip()
+                opts = [1,2,3,4,5] if c in RATINGS else sorted(df[c].astype(str).unique())
+                vals[c] = st.selectbox(label, opts, index=3 if c in RATINGS else 0, key=f"{t}_{c}")
+            if st.form_submit_button("Predict", type="primary", use_container_width=True):
+                m, cols, _ = models[t]
                 row = pd.get_dummies(pd.DataFrame([vals])).reindex(columns=cols, fill_value=0)
-                html(f'<div class="card"><small>{title}</small><h3>{m.predict(row)[0]}</h3><small>Model test accuracy: {acc:.0%}</small></div>')
-elif "Stock" in page:
-    st.subheader("Inventory")
-    for name, need, key, unit in [("Coffee beans", beans, "beans", "kg"), ("Milk", milk, "milk_stock", "L")]:
-        st.number_input(f"{name} in stock ({unit})", 0.0, 1000.0, key=key)
-        st.progress(min(S[key] / need, 1.0) if need else 1.0, text=f"Need {need:.1f} {unit} today")
-        if S[key] >= need: st.success("Enough for today")
-        else: st.error(f"Order at least {need - S[key]:.1f} {unit}")
-    with st.expander("Recipe settings"):
-        st.number_input("Grams of beans per cup", 5.0, 40.0, key="grams")
-        st.number_input("Millilitres of milk per cup", 0, 500, key="milk")
-        st.number_input("Waste saved this week (%)", 0, 100, key="waste")
+                st.success(f"Prediction: {m.predict(row)[0]} · Confidence: {m.predict_proba(row)[0].max():.0%}")
+elif page == "Inventory":
+    for name,need,key,unit in [("Coffee beans",beans,"beans","kg"),("Milk",milk,"milk","L")]:
+        st.number_input(f"{name} in stock ({unit})",0.0,1000.0,key=key)
+        (st.success if S[key]>=need else st.error)(f"Need {need:.1f} {unit} today. " + ("Enough in stock." if S[key]>=need else f"Order {need-S[key]:.1f} {unit}."))
+    st.number_input("Waste saved this week (%)",0,100,key="waste")
 else:
-    st.subheader("Customer insights")
-    a, b = st.columns(2)
-    a.metric("Survey responses", len(df))
-    b.metric("Will keep buying", f"{(df.Loyalty == 'Yes').mean():.0%}")
-    st.write("**Average ratings (out of 5)**")
-    st.bar_chart(df[RATINGS].mean().rename(lambda x: x.replace("Rating", "")), horizontal=True, color="#8a4b1f")
-    st.write("**Most purchased**")
-    st.bar_chart(items.head(5), horizontal=True, color="#a8632a")
-    st.write("**Visit frequency**")
-    st.bar_chart(df.VisitFrequency.value_counts(), color="#4a2112")
+    st.metric("Survey responses", len(df))
+    st.write("**Most purchased**"); st.bar_chart(items.head(5), horizontal=True, color="#8a4a1f")
+    st.write("**Average ratings**"); st.bar_chart(df[RATINGS].mean(), horizontal=True, color="#5c2a13")
