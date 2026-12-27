@@ -101,21 +101,20 @@ elif "Forecast" in page:
     st.caption("Planning estimate from your cup count and a fixed daily pattern. The survey has no sales history, so this is not a machine learning forecast.")
 elif "Predict" in page:
     st.subheader("Predict a customer")
-    with st.form("f"):
-        vals = {}
-        for c in df.columns:
-            label = "".join(" " + x if x.isupper() else x for x in c).strip()
-            if c in RATINGS:
-                vals[c] = st.slider(label, 1, 5, 3)
-            else:
-                vals[c] = st.selectbox(label, sorted(df[c].astype(str).unique()))
-        go = st.form_submit_button("Predict", type="primary", use_container_width=True)
-    if go:
-        for t, title in [("Loyalty","Will keep buying"),("SpendPurchase","Spend per visit"),("VisitFrequency","Visit frequency")]:
-            m, cols, acc = models[t]
-            row = pd.get_dummies(pd.DataFrame([{k: v for k, v in vals.items() if k != t}])).reindex(columns=cols, fill_value=0)
-            p = m.predict(row)[0]
-            html(f'<div class="card"><small>{title}</small><h3>{p}</h3><small>Model test accuracy: {acc:.0%}</small></div>')
+    targets = [("Loyalty","Will keep buying"),("SpendPurchase","Spend per visit"),("VisitFrequency","Visit frequency")]
+    for tab, (t, title) in zip(st.tabs(["💛 Loyalty","💰 Spend","🗓️ Visits"]), targets):
+        with tab, st.form(t):
+            vals = {}
+            for c in df.columns.drop(t):
+                label = "".join(" " + x if x.isupper() else x for x in c).strip()
+                if c in RATINGS:
+                    vals[c] = st.slider(label, 1, 5, 3, key=f"{t}_{c}")
+                else:
+                    vals[c] = st.selectbox(label, sorted(df[c].astype(str).unique()), key=f"{t}_{c}")
+            if st.form_submit_button(f"Predict {title.lower()}", type="primary", use_container_width=True):
+                m, cols, acc = models[t]
+                row = pd.get_dummies(pd.DataFrame([vals])).reindex(columns=cols, fill_value=0)
+                html(f'<div class="card"><small>{title}</small><h3>{m.predict(row)[0]}</h3><small>Model test accuracy: {acc:.0%}</small></div>')
 elif "Stock" in page:
     st.subheader("Inventory")
     for name, need, key, unit in [("Coffee beans", beans, "beans", "kg"), ("Milk", milk, "milk_stock", "L")]:
