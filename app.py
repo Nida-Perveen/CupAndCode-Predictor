@@ -35,7 +35,7 @@ def b64(f):
 html(f"""<style>
 .st-key-nav [role=radiogroup]>:nth-child(3){{background:url({b64("cup.jpg")}) center/cover}}
 .st-key-nav [role=radiogroup]>:nth-child(3) *{{opacity:0}}
-.st-key-bell{{position:absolute;right:14px;top:50px;width:auto!important;z-index:5}}
+.st-key-bell{{position:absolute;right:max(14px, calc(50% - 201px));top:50px;width:auto!important;z-index:5}}
 .st-key-bell button{{border:0;background:transparent}}.st-key-bell button::after{{content:"";position:absolute;top:6px;right:22px;width:9px;height:9px;border-radius:50%;background:#e8862e}}
 .st-key-rows button{{justify-content:flex-start;text-align:left;background:#fdf7ef;border:1px solid #efe0cd;min-height:58px}}
 .st-key-rows button>div{{justify-content:flex-start}}
