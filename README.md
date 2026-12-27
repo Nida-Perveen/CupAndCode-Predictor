@@ -7,7 +7,7 @@ CupAndCode Predictor is a Machine Learning web app for coffee shop customer anal
 Coffee shops often do not know which customers will return, how much they will spend or how often they will visit. This makes it hard to plan offers and services. This project uses customer survey data to support these decisions.
 
 ## Dataset
-The project uses a Starbucks customer survey dataset in CSV format, containing customers' answers about their profile and buying habits.
+The project uses a Starbucks customer survey dataset in CSV format with 122 responses and 21 columns, containing customers' answers about their profile and buying habits.
 
 **Dataset Source:** [Starbucks Customer Survey (Kaggle, Mahira Hamzah)](https://www.kaggle.com/datasets/mahirahmzh/starbucks-customer-retention-malaysia-survey)
 
@@ -23,7 +23,7 @@ The project uses a Starbucks customer survey dataset in CSV format, containing c
 1. **Data Loading:** The survey CSV file is loaded.
 2. **Data Preprocessing:** The data is cleaned and text answers are converted into numbers.
 3. **Model Building:** Three Decision Tree models are created.
-4. **Model Training:** The data is split into training and testing sets.
+4. **Model Training:** The data is split into training, testing and validation sets.
 5. **Model Evaluation:** Each model is checked on the test data.
 6. **Deployment:** The app is deployed on Streamlit Community Cloud.
 
@@ -48,11 +48,15 @@ The app has five tabs:
 5. **Insights:** Shows patterns found in the customer data.
 
 ## Results
-| Model | Test Accuracy |
+| Model | Testing Accuracy |
 |---|---|
-| Loyalty | [Add value] |
-| Spending | [Add value] |
-| Visit Frequency | [Add value] |
+| Loyalty | 79.17% |
+| Spending | 62.50% |
+| Visit Frequency | 54.17% |
+
+The data was split into 70% training, 20% testing and 10% validation. Each Decision Tree uses a maximum depth of 4.
+
+**Note:** The dataset is small (122 responses, 24 used for testing) and 94 customers answered "Yes" for loyalty. The loyalty model's test accuracy is the same as always predicting "Yes" (19 of 24), so the results should be read with care.
 
 ## How to Run Locally
 ```bash
