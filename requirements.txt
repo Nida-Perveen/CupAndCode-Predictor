@@ -1,8 +1,0 @@
-streamlit
-pandas
-numpy
-scikit-learn
-plotly
-streamlit>=1.40
-pandas
-scikit-learn
